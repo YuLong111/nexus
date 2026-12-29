@@ -1,6 +1,10 @@
 # Separate Pawbeat project, kept locally
 /others/
 
+# Local verification feedback, ignored for now
+/gemini_feedback/
+/codex_feedback/
+
 # Local settings and credentials
 .env
 .env.*
