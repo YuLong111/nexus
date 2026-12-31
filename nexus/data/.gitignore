@@ -1,0 +1,3 @@
+# Runtime chats and atomic writes stay local.
+*
+!.gitignore

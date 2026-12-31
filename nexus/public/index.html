@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexus</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/library.css">
+  <link rel="stylesheet" href="/chat.css">
+  <link rel="stylesheet" href="/collaborate.css">
+  <link rel="stylesheet" href="/next.css">
+  <script defer src="/routing.js"></script>
+  <script defer src="/ui.js"></script>
+  <script defer src="/documents.js"></script>
+  <script defer src="/files.js"></script>
+  <script defer src="/tasks.js"></script>
+  <script defer src="/studio.js"></script>
+  <script defer src="/messages.js"></script>
+  <script defer src="/library.js"></script>
+  <script defer src="/chat.js"></script>
+  <script defer src="/collaborate.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body class="chat-mode">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#3433b8"/><stop offset=".55" stop-color="#7260ef"/><stop offset="1" stop-color="#395be7"/>
+      </linearGradient>
+      <linearGradient id="ribbon" x1="0" y1="0" x2=".9" y2=".4">
+        <stop stop-color="#386af8"/><stop offset="1" stop-color="#9267ff"/>
+      </linearGradient>
+      <symbol id="logo" viewBox="0 0 40 40" fill="none" stroke="none">
+        <path fill="url(#fold)" d="M4 34V12L13 4l1 24-6.6 7.2A2 2 0 014 34Zm32-28v22l-9 8-1-24 6.6-7.2A2 2 0 0136 6Z"/>
+        <path fill="url(#ribbon)" d="M4 12 11.8 4a2.5 2.5 0 013.8.3L36 28l-7.8 8a2.5 2.5 0 01-3.8-.3Z"/>
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="chat" viewBox="0 0 24 24"><path d="M21 14a4 4 0 01-4 4h-7l-6 3V7a4 4 0 014-4h9a4 4 0 014 4z"/></symbol>
+      <symbol id="sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+      <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 11a8 8 0 118 9M4 5v6h6"/></symbol>
+      <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L4 19a1.5 1.5 0 001.5 2h13a1.5 1.5 0 001.5-2L14 9V3M8 14h8"/></symbol>
+      <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+      <symbol id="terminal" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8 0h6"/></symbol>
+      <symbol id="tool" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M7 9l3 3-3 3m6 0h4"/></symbol>
+      <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c.5 6 2 8 8 9-6 1-7.5 3-8 9-.8-6-2.4-8-8-9 5.6-1 7.2-3 8-9ZM19 2v6m-3-3h6"/></symbol>
+      <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/></symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7m-7-7v15"/></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="M12 5l-7 7 7 7M5 12h15"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="stop-icon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+      <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+      <symbol id="manager" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 14h2l2-5 3 7 2-5 1 3h2"/></symbol>
+      <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2"/></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+      <symbol id="lib-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="lib-folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 012-2h5l3 3h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2ZM2 9h20"/></symbol>
+      <symbol id="lib-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="lib-pin" viewBox="0 0 24 24"><path d="m4 20 5-5m0-9 9 9m-7-7 5-5 5 5-5 5-.5 5.5-10-10Z"/></symbol>
+      <symbol id="lib-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></symbol>
+      <symbol id="lib-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/></symbol>
+      <symbol id="lib-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 2-.6 2.6-2 1.2L5 5l-2 4 2 1.5v3L3 15l2 4 2.4-.8 2 1.2L10 22h4l.6-2.6 2-1.2 2.4.8 2-4-2-1.5v-3L21 9l-2-4-2.4.8-2-1.2L14 2Z"/></symbol>
+      <symbol id="lib-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9m12-9C18 14 6 10 6 16"/></symbol>
+      <symbol id="lib-edit" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1ZM14 6l4 4"/></symbol>
+      <symbol id="lib-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+      <symbol id="lib-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="workspace">
+    <button id="scrim" aria-label="Close conversations" tabindex="-1"></button>
+    <aside id="rail" aria-label="Conversations">
+      <header class="brand">
+        <svg aria-hidden="true"><use href="#logo"/></svg>Nexus
+        <button id="close-rail" class="icon-button" aria-label="Close conversations"><svg><use href="#close"/></svg></button>
+      </header>
+      <div class="lib-tabs" role="group" aria-label="Page">
+        <button id="lib-chat" aria-pressed="true"><svg><use href="#chat"/></svg>Chat</button>
+        <button id="lib-workspace" aria-pressed="false"><svg><use href="#terminal"/></svg>Workspace</button>
+      </div>
+      <button id="new-chat" class="primary" disabled><svg><use href="#plus"/></svg>New chat</button>
+      <label class="lib-search"><svg><use href="#lib-search"/></svg><input type="search" id="lib-query" placeholder="Search chats" aria-label="Search chats" autocomplete="off"></label>
+      <nav id="chats" aria-label="Chat history"></nav>
+      <div class="rail-footer">
+        <div class="nx-links">
+          <button id="nx-tasks"><svg><use href="#pulse"/></svg>Tasks<span></span></button>
+          <button id="nx-files"><svg><use href="#lib-folder"/></svg>Files</button>
+        </div>
+        <button id="lib-archive-link"><svg><use href="#lib-archive"/></svg>Archived <span></span></button>
+        <button id="lib-trash-link"><svg><use href="#lib-trash"/></svg>Trash <span></span></button>
+        <button id="room-customize" disabled><svg><use href="#spark"/></svg>Personalization</button>
+        <button id="lib-settings-link" disabled><svg><use href="#lib-settings"/></svg>Settings</button>
+        <div id="connection" role="status" class="with-dot">Connecting…</div>
+      </div>
+    </aside>
+    <section id="chat-page" hidden></section>
+    <main>
+      <header class="topbar">
+        <button class="icon-button" id="toggle-rail" aria-label="Toggle conversations" aria-controls="rail" title="Toggle conversations"><svg><use href="#sidebar"/></svg></button>
+        <h1 id="title">New chat</h1>
+        <button id="workspace-more" class="icon-button" aria-label="Conversation options" hidden><svg><use href="#lib-more"/></svg></button>
+        <span id="simulated" hidden><svg><use href="#flask"/></svg>Simulated</span>
+        <button id="open-monitor" class="icon-button" aria-label="Open Live Agent Monitor"><svg><use href="#pulse"/></svg></button>
+      </header>
+      <div id="stream-error" class="alert" role="alert" hidden>Event stream disconnected. Status unknown. Reconnecting…</div>
+      <div id="storage-warning" class="alert" role="alert" hidden></div>
+      <div id="workspace-restore" hidden><span></span><button>Restore</button></div>
+      <div role="group" aria-label="Agent for next message" id="agents">
+        <button id="codex" aria-pressed="true" disabled><svg><use href="#terminal"/></svg>Codex</button>
+        <button id="gemini" aria-pressed="false" disabled><svg><use href="#spark"/></svg>Gemini <span>Manual handoff</span></button>
+        <button id="collaborate" disabled><svg><use href="#lib-branch"/></svg>Collaborate</button>
+      </div>
+      <div id="conversation">
+        <section id="welcome">
+          <svg class="hero" viewBox="0 0 240 108" aria-hidden="true">
+            <g fill="none" stroke="#aaa8ff" stroke-width=".9">
+              <ellipse cx="120" cy="54" rx="99" ry="30" transform="rotate(-15 120 54)" opacity=".45"/>
+              <ellipse cx="120" cy="54" rx="74" ry="35" transform="rotate(24 120 54)" opacity=".36"/>
+              <circle cx="120" cy="54" r="45" opacity=".24"/>
+            </g>
+            <circle cx="120" cy="54" r="36" fill="#fff" stroke="#e6e6fb"/>
+            <use href="#logo" width="46" height="46" x="97" y="31"/>
+            <circle cx="46" cy="27" r="3" fill="#8b83fd"/>
+            <circle cx="191" cy="77" r="2.5" fill="#80affc"/>
+            <path fill="#8e7cff" d="M175 4q1 9 9 9-8 1-9 9-1-8-9-9 8 0 9-9M62 76q0 6 6 6-6 1-6 7-1-6-7-7 6 0 7-6"/>
+          </svg>
+          <h2>What should we work on?</h2>
+          <p id="intro">Start a conversation with Codex.</p>
+          <div id="starters">
+            <button disabled><svg><use href="#spark"/></svg><span>Stream a short reply</span></button>
+            <button disabled><svg><use href="#tool"/></svg><span>Show tool output</span></button>
+            <button disabled><svg><use href="#shield"/></svg><span>Request command approval</span></button>
+            <button disabled><svg><use href="#timer"/></svg><span>Run a slow task</span></button>
+          </div>
+        </section>
+        <div id="messages" aria-label="Conversation"></div>
+        <section id="manual" aria-label="Gemini manual handoff" hidden>
+          <h2><svg><use href="#spark"/></svg>Gemini <span>Manual handoff</span></h2>
+          <p>Review the brief before sharing it with Gemini. Nexus never sends it automatically.</p>
+          <form id="prepare">
+            <label for="request">What should Gemini review?</label>
+            <textarea id="request" rows="3" maxlength="16000" placeholder="Describe the task or paste context…" autocomplete="off" required></textarea>
+            <div class="form-actions">
+              <span id="context-hint">Includes recent chat context</span>
+              <button type="button" id="return-brief" hidden>Back to reply</button>
+              <button class="primary" id="create-brief" disabled>Create brief</button>
+            </div>
+          </form>
+          <form id="handoff" hidden>
+            <div class="form-actions">
+              <label for="brief">Markdown brief</label>
+              <button id="copy" type="button"><svg><use href="#copy-icon"/></svg>Copy brief</button>
+            </div>
+            <textarea id="brief" rows="5" readonly></textarea>
+            <div id="copy-feedback" role="status"></div>
+            <label for="reply">Gemini reply or review</label>
+            <textarea id="reply" rows="3" maxlength="16000" placeholder="Paste Gemini’s reply here…" autocomplete="off" required></textarea>
+            <div class="form-actions">
+              <button type="button" id="replace-brief">New brief</button>
+              <button class="primary" id="attach" disabled>Attach reply</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <div class="compose-area">
+        <button id="activity" hidden><svg><use href="#pulse"/></svg><span></span></button>
+        <div id="notice" role="status" hidden></div>
+        <p id="archive-hint" hidden>Attach the Gemini reply first. Another task in this chat will archive the brief without a reply.</p>
+        <div id="quick-tools" role="group" aria-label="Local Windows tools">
+          <button id="health" disabled><svg><use href="#cpu"/></svg>Check CPU &amp; RAM</button>
+          <button id="manager-action" disabled><svg><use href="#manager"/></svg>Open Task Manager</button>
+        </div>
+        <form id="composer">
+          <textarea rows="1" id="prompt" maxlength="16000" aria-label="Message Codex" placeholder="Ask Codex anything…" autocomplete="off" disabled></textarea>
+          <div class="compose-footer">
+            <svg><use href="#terminal"/></svg>Codex
+            <span><svg><use href="#shield"/></svg>Read-only</span>
+            <button class="primary" id="send" aria-label="Send message" title="Send message" disabled><svg><use href="#up"/></svg></button>
+          </div>
+        </form>
+        <small id="shortcut">Enter to send <span>·</span> Shift + Enter for a new line</small>
+      </div>
+    </main>
+
+    <aside id="monitor" aria-label="Live Agent Monitor">
+      <header class="topbar">
+        <button class="icon-button" id="close-monitor" aria-label="Back to chat"><svg><use href="#back"/></svg></button>
+        <svg><use href="#pulse"/></svg>
+        <h2>Live Agent Monitor</h2>
+        <span id="monitor-simulated" hidden>Simulated</span>
+      </header>
+      <div id="monitor-notice" role="status" hidden></div>
+      <div class="monitor-body">
+        <section class="agent-card">
+          <div class="agent-line">
+            <span class="avatar"><svg><use href="#terminal"/></svg></span>
+            <h3 id="provider">Codex</h3>
+            <span id="status" class="with-dot" role="status">Connecting…</span>
+          </div>
+          <h3 class="eyebrow">Current task</h3>
+          <p id="task">No active task</p>
+          <div class="controls">
+            <svg aria-hidden="true"><use href="#timer"/></svg>
+            <span id="elapsed" role="timer" aria-label="Elapsed time">00:00.0</span>
+            <button id="stop" disabled><svg><use href="#stop-icon"/></svg>Stop</button>
+          </div>
+        </section>
+        <p class="alert" id="provider-error" role="alert" hidden></p>
+        <section id="approval" hidden aria-label="Approval request">
+          <h3>Review proposed action</h3>
+          <pre id="proposal"></pre>
+          <div>
+            <button id="deny">Deny</button>
+            <button class="primary" id="approve">Approve</button>
+          </div>
+        </section>
+        <section class="lane">
+          <h3><svg><use href="#spark"/></svg>Assistant Output</h3>
+          <div id="assistant" tabindex="0" class="output empty">No response yet</div>
+        </section>
+        <section class="lane">
+          <h3><svg><use href="#tool"/></svg>Tool Output</h3>
+          <pre id="tools" tabindex="0" class="output empty">No tool activity yet</pre>
+        </section>
+        <button id="resume" hidden><svg><use href="#refresh"/></svg>Resume Codex thread</button>
+      </div>
+    </aside>
+  </div>
+  <div id="lib-menu" hidden></div>
+  <dialog id="lib-modal" aria-labelledby="lib-caption">
+    <form id="lib-form">
+      <h2 id="lib-caption"></h2>
+      <p id="lib-description" hidden></p>
+      <div id="lib-fields"></div>
+      <p id="lib-error" role="alert" hidden></p>
+      <div class="lib-actions">
+        <button type="button" id="lib-cancel">Cancel</button>
+        <button class="primary" id="lib-submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="lib-toast" role="status" hidden></div>
+  <template id="turn">
+    <article>
+      <p class="request"></p>
+      <div class="response">
+        <div class="agent-line"><span class="avatar"><svg><use href="#terminal"/></svg></span><span class="provider"></span><span class="result"></span></div>
+        <time hidden></time>
+        <p class="answer"></p>
+        <p class="failure" hidden></p>
+        <details class="context" hidden><summary>Markdown brief</summary><pre></pre></details>
+        <details class="tool-output" hidden><summary>Tool Output</summary><pre></pre></details>
+        <button class="branch-workspace"><svg><use href="#lib-branch"/></svg>Branch from here</button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

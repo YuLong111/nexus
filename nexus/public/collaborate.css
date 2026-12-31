@@ -1,0 +1,64 @@
+#agents { max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; }
+#agents #collaborate { color: #5141bd; }
+#collab-dialog {
+  width: min(580px, calc(100% - 24px));
+  max-height: calc(100dvh - 36px);
+  padding: clamp(16px, 4vw, 26px);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 90px #1c1d493b;
+  background: white;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+#collab-dialog::backdrop { background: #1b20474d; backdrop-filter: blur(3px); }
+#collab-dialog .cycle-head, #cycle-actions { display: flex; align-items: center; gap: 8px; }
+#collab-dialog .cycle-head strong { font-size: 18px; font-weight: 650; letter-spacing: -.4px; }
+#collab-dialog .cycle-head button { margin-left: auto; }
+#cycle-demo { font-size: 12px; background: #f2f0ff; color: var(--accent); border-radius: 6px; padding: 3px 7px; }
+#collab-dialog ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  gap: 5px;
+  padding: 0;
+  margin: 15px 0 22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#collab-dialog li { padding-top: 5px; border-top: 4px solid var(--line); }
+#collab-dialog li.past { border-color: #c5bfff; }
+#collab-dialog li[aria-current="step"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+#collab-heading { font-size: 17px; margin-bottom: 5px; }
+#cycle-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#cycle-body p { color: var(--muted); }
+#cycle-body button { justify-self: start; font-size: 13px; padding-block: 5px; }
+#cycle-body label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+#cycle-body :is(select, textarea), #cycle-body pre {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d6d9eb;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: 400 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  resize: vertical;
+}
+#cycle-body textarea[readonly], #cycle-body pre { background: var(--inset); }
+#cycle-body summary { color: var(--accent); font-size: 13px; cursor: pointer; }
+#cycle-body pre { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#cycle-status:not(:empty) { margin-top: 12px; color: #685032; overflow-wrap: anywhere; }
+#cycle-actions { margin-top: 18px; flex-wrap: wrap; justify-content: end; }
+#cycle-actions button { font-size: 13px; }
+#cycle-actions button:first-child:not(.primary) { margin-right: auto; }
+@media (max-width: 475px), (min-width: 821px) and (max-width: 870px) {
+  #agents button { padding-inline: 7px; gap: 4px; }
+  #gemini span { display: none; }
+  #gemini::after { content: '· Manual'; font-size: 11px; }
+  #cycle-body :is(select, textarea) { font-size: 16px; }
+}
+@media (max-width: 370px) {
+  #agents button svg { display: none; }
+  #collab-dialog ol { font-size: 11px; }
+}
