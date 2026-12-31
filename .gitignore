@@ -2,6 +2,11 @@
 /others/
 
 # Local coordination, prompts and feedback
+/GEMINI.md
+/CODEX.md
+/Gemini-Codex.md
+/AGENT.md
+/AGENTS.md
 /coordination/
 /gemini_prompt/
 /gemini_feedback/
