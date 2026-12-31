@@ -1,0 +1,30 @@
+.mem-panel.nx-dialog { width:min(92vw,740px); }
+.mem-panel .nx-head h2 { margin-right:auto; }
+.mem-switch { align-items:end; gap:12px; }
+.mem-switch .nx-field { margin:0; flex:1; min-width:145px; }
+.mem-panel .nx-body { line-height:1.55; }
+.mem-panel .mem-tabs { border-bottom:1px solid var(--line); padding:10px 0 14px; margin-bottom:14px; }
+.mem-tabs button { flex:1; white-space:nowrap; }
+.mem-panel .mem-card { margin:12px 0; padding:12px 16px; border:1px solid var(--line); border-radius:16px; }
+.mem-card .nx-row { margin:0; }
+.mem-text { white-space:pre-wrap; font-size:15px; margin:10px 0; }
+.mem-panel small { display:block; overflow-wrap:anywhere; min-width:0; }
+.mem-panel .mem-card small { font-size:12px; }
+.mem-panel .nx-body :is(p,.mem-text,strong) { overflow-wrap:anywhere; }
+.mem-panel .nx-field select { max-width:100%; }
+.mem-panel .mem-tabs button[aria-pressed=true] { font-weight:650; }
+.mem-panel .nx-field { min-width:0; }
+.mem-panel .mem-switch .nx-field { min-width:140px; }
+.mem-stack .nx-row:last-child { justify-content:space-between; }
+.mem-settings { padding:16px; border-radius:15px; background:var(--inset); }
+.mem-settings .nx-check { font-weight:600; }
+.mem-panel .mem-conflict,.mem-panel .mem-destructive { color:var(--nx-alert); }
+.mem-panel .nx-body [hidden] { display:none; }
+.mem-panel textarea { min-height:130px; }
+@media(max-width:560px) {
+  .mem-panel .nx-head { padding:14px; }
+  .mem-panel .nx-head h2 { font-size:16px; }
+  .mem-panel .mem-tabs button { flex:1 0 40%; }
+  .mem-panel .nx-row input[type=search] { flex-basis:100%; }
+  .mem-panel .mem-switch .nx-field { min-width:120px; }
+}

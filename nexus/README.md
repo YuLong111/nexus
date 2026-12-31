@@ -1,4 +1,6 @@
-# Nexus M5.2 · Windows prototype
+# Nexus M5.3 · Windows prototype
+
+New in M5.3 · [Memory Center tour](#memory-center). Use the demo launcher to try it without an account.
 
 ## Chat with your ChatGPT plan
 
@@ -34,7 +36,7 @@ Double-click **Start Nexus.cmd**. If the browser stays closed, use the address p
 
 ## Chat
 
-Use **Group** above the transcript to open Chat studio. Create agents and personality presets, then add members on the Group tab and save. The first unmuted speaker leads supervised discussions. **Memory** creates named notes for specific agents, optionally limited to one conversation or project. Shared notes still require named recipients. Temporary profiles disappear on server shutdown. Imported notes start disabled and unassigned. An expiry prevents future retrieval and removes the note on the next cleanup. Existing transcripts, exports and previously sent data remain. Memory permissions control prompt construction. All local tabs can see and edit these notes.
+Use **Group** above the transcript to open Chat studio. Create agents and personality presets, then add members on the Group tab and save. The first unmuted speaker leads supervised discussions. **Memory** in Chat studio creates named notes for specific agents, optionally limited to one conversation or project. Shared notes still require named recipients. Temporary profiles disappear on server shutdown. Imported notes start disabled and unassigned. An expiry prevents future retrieval and removes the note on the next cleanup. Existing transcripts, exports and previously sent data remain. Memory permissions control prompt construction. All local tabs can see and edit these notes.
 
 Use the recipient buttons or type one or more leading handles such as `@GPT @reviewer`. **Manual** requires handles. **@all** and **@everyone** request parallel replies from active speakers. **@debate** requests a debate. Observers reply only when named. Muted agents stay silent. The default pair behaves as follows.
 
@@ -53,11 +55,35 @@ For larger groups choose up to eight members, two rounds, four simultaneous repl
 
 Message **•••** opens copy, quote, reaction, bookmark, pin, selection, deletion, branch and forwarding controls. Edit, regenerate, forward and continue prepare a draft for review. Deleting a question also deletes its replies. Search within the current Chat by text, sender or marker. Appearance is local to this browser. Markdown support covers basic headings, bold, inline code, fenced blocks and simple tables.
 
-Each recipient sees the current request, inherited project instructions, enabled personalization and recent context from this conversation. Nexus excludes replies influenced by enabled memory from automatic context and follow-ups. You can intentionally quote them. Other context can include the other provider’s replies and earlier solo exchanges. **Use a new chat to separate topics.** A branch carries history through the chosen turn. Nexus considers the last 12 turns, with clipped excerpts and a 24,000-character budget for previous turns. Later rounds can also include prior answers from this send.
+Each recipient sees the current request, inherited project instructions, enabled personalization and recent context from this conversation. Nexus excludes replies influenced by enabled memory from automatic context and follow-ups. You can intentionally quote them. A group cannot automatically replay an earlier direct exchange. Earlier group turns can contribute context for their original participants. **Use a new chat to separate topics.** A branch carries history through the chosen turn. Nexus considers the last 12 turns, with clipped excerpts and a 24,000-character budget for previous turns. Later rounds can also include prior answers from this send.
 
-**Personalization** sets the reply style and optionally saves up to 2,000 characters of notes. Memory starts off. Only notes you enter become saved memory. Enabling it includes the notes on each Chat request, across projects. Use **Clear notes → Save preferences** to remove them. This leaves old messages and any copies already sent to providers intact. Workspace ignores these preferences.
+**Personalization** sets the reply style and optionally saves up to 2,000 characters of notes. These global notes start off. Enabling them includes them on Chat requests across projects unless room memory is paused. Agent-specific memory has separate controls. Use **Clear notes → Save preferences** to remove them. This leaves old messages and any copies already sent to providers intact. Workspace ignores these preferences.
 
 **Stop** aborts local requests and prevents later rounds. A provider may still count work already received against the plan. Progress resets a two-minute idle timer. The total discussion limit defaults to 15 minutes. Incomplete replies retain partial text and offer **Continue in draft**. A failed provider leaves successful replies visible. The demo uses scripted text, including when preferences change.
+
+## Memory Center
+
+Open **Memory Center** in the sidebar. Each Chat agent owns its own profiles. The current profile is shared across tabs and Chat conversations for that agent. Workspace never receives profile memories. Model changes leave the agent ID intact. When you change a provider, the new selection can receive approved profile content. Its automatic conversation context excludes turns from a different provider, source or account slot.
+
+### Try suggestions in the simulated app
+
+1. Double-click **Try Nexus Demo.cmd**. Pick **Memory Center → GPT → Suggestion settings**. Enable **Suggest memories from direct messages** and save. Group use is off by default.
+2. In Chat, send `@gpt I prefer quiet rainy evenings.` or `@gpt 我喜欢安静的雨天。` in this simulated instance. Look for the sidebar badge. Open **Review**, inspect the proposed note and its source, then approve it. A suggestion is excluded from retrieval until approved. Unapproved dialogue suggestions expire in seven days.
+3. Open **Memory → Try recall** and preview a question about the weather. Compare direct and group mode. This reads only the selected profile. Studio notes, Personalization and past turns are excluded from the preview. Simulated Chat itself uses canned responses. A normal live Chat message can send the approved context to the selected model.
+4. Start another conversation or restart in the same mode. Reopen Memory Center to check the saved entry. For a blank profile select **+ Profile**. This isolates retrieval and automatic history context. Your saved transcript is still visible to you.
+5. Try **Recap a chat** to review a short local extract from eligible messages. It takes at most four distinct opening sentences from your recent completed solo prompts in a selected inbox conversation. It excludes replies, captured proposals, quotes and paused rooms. Check the text in the experience editor before saving. This creates a separate owner-authored copy.
+6. Use **Backups → Take snapshot** before an experiment. **Preview** shows what a restore would replace. For a separate readable copy, export memory JSON or export an agent with the current profile. Keep exports private.
+
+### Controls and limits
+
+- Use **+ Memory** or **+ Rule**. In Chat, `/memories`, `/remember text` and `/rule text` open local controls. Prefix a command with one handle to pick the owner. The command itself makes no model request. Save explicitly. A rule or identity needs separate instruction approval. Ordinary conversation text cannot grant capabilities.
+- Use a consistent **Topic** for competing claims of the same type. Review conflicts, correct entries, pin, lock, disable, archive or forget them. Protected entries must be unlocked before editing or replacing them. Forget removes the entry and its versions from the profile and its snapshot copies. Local text fingerprints reduce repeat suggestions and imports. Past messages, copies in independent clones, exports and information already sent to a provider remain. Deleting a source chat leaves approved memories separate.
+- Suggestions are opt-in per profile and use local English and Chinese patterns for short, explicit first-person statements, names, plans and language preferences. Repetition alone cannot approve a claim. The filters can miss sensitive or ambiguous text. Avoid secrets. There is no extra model request, background summarization, automatic personality rewrite, embedding service or paid fallback for memory.
+- Approved entries use word overlap, pins, locks and recency. A turn can use up to five profile and assigned Studio notes totaling 3,000 characters, plus up to 12 identity or rule entries totaling 3,200 characters. The original profile can use assigned Studio notes. A new profile starts without them. Private Studio notes apply only to direct requests. Enabling group use for a profile means its agent can use it in a group reply that you may see. Memory-influenced replies are excluded from automatic follow-ups. Deliberately quoting a message can share its text.
+- **Pause profile** suspends its retrieval, suggestions and assigned Studio notes. It leaves independent global Personalization, agent instructions, project instructions and the visible transcript alone. Use the room’s memory pause to also suspend global memory. Review these settings before switching models.
+- A profile holds up to 400 entries, five previous versions per entry and six local snapshots. A daily snapshot is taken on eligible content changes when records exist. Imports and restores also take a rollback copy. Snapshots share the local history file. They cannot recover a lost disk. JSON export is the separate backup mechanism. No encryption or sync is provided.
+- **Import either JSON…** accepts the matching Nexus formats up to 1.4 MB, checks structure and integrity, and previews what will be imported. A checksum detects changes. It cannot prove the author's identity. An agent import creates a new disabled agent, without accounts, group membership or model selection. Review optional behavior and every proposed entry before enabling it. A local clone copies the selected profile’s active records and local persona into independent records with a fresh ID. Neither carries over chat history, credentials or inherited group access.
+- Automatic evolution is intentionally limited to reviewed suggestions, edits and conflict handling. External chat-history ingestion, full-library disaster recovery, semantic search and cross-device synchronization remain outside this prototype.
 
 ## Workspace
 
@@ -73,7 +99,7 @@ Local tool outputs and pasted replies stay out of ordinary Codex sends unless yo
 
 - The two pages have separate history lists and share the project tree. Search checks the current list. Drag a conversation onto a project, a folder or **Recent**, or use **Move to…**. Removing a folder moves its contents up one level. Shared instructions apply to new requests in that project and its descendants on both pages.
 - Use **Branch** on a turn to preserve the original conversation. Use **…** for Markdown or JSON export. Archived and trashed conversations are recoverable and read-only until restored. Trash does not erase the stored content.
-- Nexus stores readable JSON under `nexus/data/`. Normal mode uses `state.json`, and demo mode uses `simulated.json`. Versions 1 and 2 load automatically. Saving upgrades the file to version 3. Use M5.2 or later after upgrading. Run only one server per mode. If saving stops after an external edit, export new work before restarting. After restart, pending approvals expire and unconfirmed outcomes show **Status unknown**.
+- Nexus stores readable JSON under `nexus/data/`. Normal mode uses `state.json`, and demo mode uses `simulated.json`. Versions 1–3 load automatically. Memory Center changes upgrade storage to version 4. Use M5.3 or later for those files. Before trying a downgrade, preserve an independent copy of your original history with the server stopped. Never overwrite newer data with an older client. Run only one server per mode. If saving stops after an external edit, export new work before restarting. After restart, pending approvals expire and unconfirmed outcomes show **Status unknown**.
 - Use a trusted PC. The server binds to IPv4 loopback and checks browser origins. Other software on the PC can access this local API, read chat history, use configured connections and submit actions. Keep private details and secrets out of messages, instructions, notes and exports. Pattern masking can miss sensitive text or hide innocent content.
 
 ## PowerShell and checks

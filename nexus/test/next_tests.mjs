@@ -80,9 +80,13 @@ export async function verifyNext(pass) {
   const room=groupSettings({members:['gpt','gemini',extra.id],concurrent:1});
   chat.configure(room,library);
   const send=async(text,mode='parallel')=>{seen.length=0;chat.send({text,mode,studio:library});return finished(chat);};
+  await send('Solo question','gpt');
+  assert.equal(seen.length,1);
+  assert.match(seen[0].system,/PRIVATE_NOTE/);
+  assert.doesNotMatch(seen[0].system,/ONLY_TWO|EXPIRED/);
   await send('Question','sequential');
   assert.equal(seen.length,2);
-  assert.match(seen[0].system,/PRIVATE_NOTE/);
+  assert.doesNotMatch(JSON.stringify(seen),/PRIVATE|Solo question/);
   assert.doesNotMatch(seen[0].system,/ONLY_TWO|EXPIRED/);
   assert.match(seen[1].system,/ONLY_TWO/);
   assert.doesNotMatch(JSON.stringify(seen[1]),/PRIVATE/);

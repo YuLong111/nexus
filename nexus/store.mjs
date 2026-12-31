@@ -6,6 +6,7 @@ import { redact } from './redact.mjs';
 const workspaceProviders = new Set(['Codex', 'Gemini (Manual handoff)', 'Local Windows Tool']);
 import {studio, groupSettings} from './studio.mjs';
 import {markList} from './group.mjs';
+import {memoryState} from './memory.mjs';
 const modes = new Set(globalThis.NexusRouting.modes);
 const frozen = new Set(['Idle', 'Completed', 'Cancelled', 'Failed', 'Denied', 'Manual handoff', 'Status unknown']);
 const text = value => typeof value === 'string' ? redact(value) : '';
@@ -31,9 +32,9 @@ function projectReply(reply) {
     throw new Error('Invalid saved reply.');
   }
   return {
-    account:Number.isInteger(reply.account)?reply.account:null, agentId:id(reply.agentId),name:text(reply.name),avatar:text(reply.avatar),role:text(reply.role),
+    profileId:id(reply.profileId),account:Number.isInteger(reply.account)?reply.account:null, agentId:id(reply.agentId),name:text(reply.name),avatar:text(reply.avatar),role:text(reply.role),
     color:/^#[0-9a-f]{6}$/i.test(reply.color) ? reply.color : '', model:text(reply.model),
-    timestamp:text(reply.timestamp), restricted:reply.restricted===true,
+    timestamp:text(reply.timestamp), restricted:reply.restricted===true, privateTask:reply.privateTask===true,
     provider: reply.provider, round: reply.round, text: text(reply.text), error: text(reply.error),
     ...(['plan','simulated','api'].includes(reply.source) ? {source:reply.source} : {}),
     status: frozen.has(reply.status) ? reply.status : 'Status unknown',
@@ -135,21 +136,26 @@ function projectChats(chats, folders) {
 // Synchronous same-directory replacement keeps writes ordered, including the
 // final update at shutdown. A null path provides an in-memory test session.
 export function openStore(file, fake = false) {
-  const store = { chats: [], projects: [], studio:studio(), profile: profile(), warning: '', save };
+  const store = { chats: [], projects: [], memory:memoryState(), studio:studio(), profile: profile(), warning: '', save };
   if (!file) return store;
   let revision = null;
   let readonly = false;
   try {
     revision = readFileSync(file);
     const data = JSON.parse(revision.toString('utf8'));
-    if (![1, 2, 3].includes(data.version) || data.simulated !== fake) throw new Error('Incompatible save.');
+    if (![1, 2, 3, 4].includes(data.version) || data.simulated !== fake) throw new Error('Incompatible save.');
     // Legacy workspaces acquire library metadata in memory. A successful
     // subsequent change writes the new format without a second history copy.
     const folders = projectFolders(data.version === 1 ? [] : data.projects);
+    if (data.version===4 && !data.memory) throw Error('Missing memory profiles.');
+    // Leave overdue records for the server's immediate expiry sweep. This
+    // schedules an on-disk cleanup even if the owner only starts Nexus.
+    const memory = memoryState(data.version===4 ? data.memory : undefined,{retainExpired:true});
     store.studio = studio(data.studio);
     store.profile = profile(data.version === 1 ? undefined : data.profile);
     store.chats = projectChats(data.chats, folders);
     store.projects = [...folders.values()];
+    store.memory = memory;
   } catch (error) {
     if (error.code !== 'ENOENT') {
       readonly = true;
@@ -166,7 +172,8 @@ export function openStore(file, fake = false) {
       const next = Buffer.from(JSON.stringify({
         studio:studio({...store.studio, memories:store.studio.memories.filter(m=>m.scope !== 'temporary' &&
           (!m.expires || Date.parse(m.expires)>Date.now()))}),
-        version: 3, simulated: fake, profile: profile(store.profile),
+        ...(store.memory.revision ? {version:4, memory:memoryState(store.memory)} : {version:3}),
+        simulated: fake, profile: profile(store.profile),
         chats: projectChats(chats, folders), projects: [...folders.values()],
       }));
       mkdirSync(dirname(file), { recursive: true });

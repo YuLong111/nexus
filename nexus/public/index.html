@@ -9,8 +9,11 @@
   <link rel="stylesheet" href="/chat.css">
   <link rel="stylesheet" href="/collaborate.css">
   <link rel="stylesheet" href="/next.css">
+  <link rel="stylesheet" href="/memory.css">
   <script defer src="/routing.js"></script>
   <script defer src="/ui.js"></script>
+  <script defer src="/memory.js"></script>
+  <script defer src="/recap.js"></script>
   <script defer src="/documents.js"></script>
   <script defer src="/files.js"></script>
   <script defer src="/tasks.js"></script>
@@ -53,6 +56,7 @@
       <symbol id="manager" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 14h2l2-5 3 7 2-5 1 3h2"/></symbol>
       <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2"/></symbol>
       <symbol id="save" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+      <symbol id="memory-book" viewBox="0 0 24 24"><path d="M12 6C8 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6-1-10 1Zm0 0v14M6 9l2 .5M6 13l2 .5M18 9l-2 .5M18 13l-2 .5"/></symbol>
       <symbol id="lib-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
       <symbol id="lib-folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 012-2h5l3 3h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2ZM2 9h20"/></symbol>
       <symbol id="lib-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
@@ -86,6 +90,7 @@
           <button id="nx-tasks"><svg><use href="#pulse"/></svg>Tasks<span></span></button>
           <button id="nx-files"><svg><use href="#lib-folder"/></svg>Files</button>
         </div>
+        <button id="nx-memory" disabled><svg><use href="#memory-book"/></svg>Memory Center <span></span></button>
         <button id="lib-archive-link"><svg><use href="#lib-archive"/></svg>Archived <span></span></button>
         <button id="lib-trash-link"><svg><use href="#lib-trash"/></svg>Trash <span></span></button>
         <button id="room-customize" disabled><svg><use href="#spark"/></svg>Personalization</button>

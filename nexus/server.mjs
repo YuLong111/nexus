@@ -12,12 +12,14 @@ import { createProviders } from './providers.mjs';
 import { createPlan } from './plan.mjs';
 import { AppServer, createChat, restoreChat } from './protocol.mjs';
 import { redact } from './redact.mjs';
+import {expireMemory, memoryAction, memoryView, removeAgentMemory} from './memory.mjs';
 import { openStore, profile } from './store.mjs';
 import { createToolTurn, fakeRunners } from './tools.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
-  ...['routing','ui','studio','documents','files','messages','tasks'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']]),
+  ...['routing','ui','memory','recap','studio','documents','files','messages','tasks'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']]),
+  ['/memory.css',['memory.css','text/css']],
   ['/next.css',['next.css','text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/styles.css', ['styles.css', 'text/css']],
@@ -35,15 +37,16 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-async function body(req) {
+async function body(req, limit = 100_000) {
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 100_000) throw new Error('Request too large.');
+    if (length > limit) throw new Error('Request too large.');
     chunks.push(chunk);
   }
-  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
+  if (length > 100_000 && !['previewAgent','previewImport','import','importAgent'].includes(data?.op)) throw Error('Request too large.');
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
   return data;
 }
@@ -65,7 +68,7 @@ const actions = new Map([
 ]);
 
 function validAction(path, data) {
-  if (['/api/studio','/api/room','/api/message','/api/tasks'].includes(path)) return true;
+  if (['/api/memory','/api/studio','/api/room','/api/message','/api/tasks'].includes(path)) return true;
   if (path === '/api/project' || path === '/api/manage') return true; // library validates each operation
   if (path === '/api/profile') return ['tone','memory','enabled'].every(key => Object.hasOwn(data,key));
   if (path === '/api/signin') {
@@ -147,7 +150,7 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
   function snapshot() {
     return {
       simulated: fake, persistent: Boolean(stateFile), warning: store.warning,
-      providers: providers.status(), plan:plan?.status(), connectionId, profile: store.profile, projects, studio:store.studio, defaultRoom:groupSettings(),
+      providers: providers.status(), plan:plan?.status(), connectionId, profile: store.profile, projects, studio:store.studio, memory:memoryView(store.memory), defaultRoom:groupSettings(),
       chats: [...chats.values()].map(chat => library.decorate(chat.snapshot())),
     };
   }
@@ -233,16 +236,45 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
     return ready;
   }
 
+  // A profile mutation can also create or delete its Studio identity. Keep the
+  // pair together, and never advertise an uncommitted operation as successful.
+  function commitProfiles(memory, studio = store.studio) {
+    if ([...chats.values()].some(c=>c.configure && c.current?.active))
+      throw Error('Wait for active discussions to finish or stop them before changing memory.');
+    const before = {memory:store.memory,studio:store.studio};
+    try {
+      Object.assign(store,{memory,studio});
+      store.save(snapshot().chats,projects);
+      if (store.warning) throw Error(store.warning);
+    } catch (error) {
+      Object.assign(store,before);
+      broadcast();
+      throw error;
+    }
+    connectionChanged();
+  }
+
   async function action(path, data) {
     if (path === '/api/tasks') return monitor(data);
     if (path === '/api/stop-groups') {
       for (const c of chats.values()) if (c.configure && c.current?.active) c.stop(c.current.turnId);
       return {};
     }
+    if (path === '/api/memory') {
+      const {memory,nextStudio,...result} = memoryAction(store.memory,data,store.studio);
+      if (memory === store.memory && !nextStudio) return result;
+      commitProfiles(memory,nextStudio);
+      return {...result,persistent:Boolean(stateFile)};
+    }
     if (path === '/api/studio') {
-      store.studio = updateStudio(store.studio,data,chats,projects);
-      connectionId = randomUUID();
-      publish();
+      const next = updateStudio(store.studio,data,chats,projects);
+      if (data.kind === 'agents' && data.op === 'delete') {
+        commitProfiles(removeAgentMemory(store.memory,data.item.id),next);
+      } else {
+        store.studio = next;
+        connectionId = randomUUID();
+        publish();
+      }
       return {warning:store.warning,studio:store.studio};
     }
     if (path === '/api/profile') {
@@ -301,7 +333,8 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
         throw new Error('Connections changed. Check the recipients and send again.');
       }
       await chat.send({text: data.text, mode: data.mode, instructions: library.instructions(chat.id),
-        profile: store.profile, studio:store.studio, projectId:meta.projectId, quote:data.quote});
+        profile: store.profile, studio:store.studio, projectId:meta.projectId, quote:data.quote,
+        memory:store.memory, capture:next=>{store.memory=next;}});
       return {};
     }
     switch (path) {
@@ -388,9 +421,10 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
     if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
       return json(res, 415, { error: 'Use application/json.' });
     }
+    if (req.url === '/api/memory' && origin !== url) return json(res,403,{error:'Local UI only.'});
     let data;
     try {
-      data = await body(req);
+      data = await body(req,req.url === '/api/memory' ? 1_500_000 : 100_000);
     } catch {
       return json(res, 400, { error: 'Invalid JSON request or request too large.' });
     }
@@ -421,7 +455,9 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
   url = 'http://127.0.0.1:' + server.address().port;
   function expireNotes() {
     const keep = store.studio.memories.filter(m=>!m.expires || Date.parse(m.expires)>Date.now());
-    if (keep.length === store.studio.memories.length) return;
+    const cleanMemory = expireMemory(store.memory);
+    if (keep.length === store.studio.memories.length && cleanMemory === store.memory) return;
+    store.memory = cleanMemory;
     store.studio = {...store.studio,memories:keep};
     connectionId=randomUUID();
     publish();

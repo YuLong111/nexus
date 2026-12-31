@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { startServer } from '../server.mjs';
 import { redact } from '../redact.mjs';
+import {verifyRecap} from './recap_tests.mjs';
+import {verifyMemory} from './memory_tests.mjs';
 import { verifyPrototype } from './prototype_tests.mjs';
 import { verifyGroup } from './group_tests.mjs';
 import { verifyNext } from './next_tests.mjs';
@@ -350,7 +352,12 @@ try {
     await verifyGroup(pass);
     step = 'plan';
     await verifyPlan(pass);
+    step = 'studio';
     await verifyNext(pass);
+    step = 'memory';
+    await verifyMemory(pass);
+    step = 'recap and persistence';
+    await verifyRecap(pass);
   }
   if (streamError) throw streamError;
 } catch (error) {

@@ -60,7 +60,7 @@
         };
         picker.click();
       }));
-      main.append(node('p','Local notes are written by you. Private and shared notes go only to assigned agents. Their replies stay visible to you and are excluded from automatic follow-ups. Personalization in the sidebar applies across Chat.'));
+      main.append(node('p','Local notes are written by you. Private notes apply only to a direct request to their assigned agent. Shared notes can reach the selected agents in groups. Their replies stay visible to you and are excluded from automatic follow-ups. Personalization in the sidebar applies across Chat.'));
     }
     if (tab==='agents') main.append(node('p','Agents have no tools or filesystem access. Sign in or switch accounts in Connections. Bind agents to connected accounts or use the selected account.'));
     main.append(actions,cards);
@@ -76,7 +76,8 @@
           button(r.archived?'Restore':'Archive',()=>saveItem('save',{...r,archived:!r.archived})),
           button('Export',()=>download(tab+'.json',new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))));
         if (!['gpt','gemini'].includes(r.id)) controls.append(button('Delete',()=>{
-          if (confirm('Permanently delete '+r.name+'? Prior messages will remain.')) return saveItem('delete',{id:r.id});
+          const loss=tab==='agents'?' This removes all of this agent’s profiles, locked entries, rules and memory snapshots.':'';
+          if (confirm('Permanently delete '+r.name+'?'+loss+' Prior messages will remain.')) return saveItem('delete',{id:r.id});
         }));
         card.append(node('strong',(r.pinned?'★ ':'')+(r.handle?nameOf(r):r.name)),node('p',flags(r)+' · '+description.slice(0,180)));
         if (tab==='memories') card.append(node('p',r.notes.slice(0,140)),node('small','You · Created '+when(r.created)+' · Updated '+when(r.updated)+(r.expires?' · Expires '+when(r.expires):'')));
@@ -134,7 +135,7 @@
     } else if (tab==='styles') {
       add('instructions','Tone, language, structure and behavior','','textarea').maxLength=3000;
     } else {
-      const scope=add('scope','Scope','private','',[['private','Private · one agent'],['shared','Shared'],['user','User preferences'],
+      const scope=add('scope','Scope','private','',[['private','Private · direct chats only'],['shared','Shared'],['user','User preferences'],
         ['chat','Conversation'],['project','Project'],['temporary','Temporary · until server stops']]);
       add('pinned','Pin to top',false,'checkbox');
       const owner=select('Scope target',[]);

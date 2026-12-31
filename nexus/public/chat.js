@@ -90,7 +90,7 @@
     '<label for="room-tone">Reply style</label><select id="room-tone"><option value="default">Default</option><option value="concise">Concise</option><option value="warm">Warm</option><option value="analytical">Analytical</option></select>'+
     '<label for="room-memory">Saved memory</label><textarea id="room-memory" rows="5" maxlength="2000" autocomplete="off" placeholder="For example, I’m learning French. Use simple examples."></textarea>'+
     '<label class="room-use"><input id="room-enabled" type="checkbox"> Include memory in every Chat request</label>'+
-    '<p id="room-local"></p><p>Only the notes you enter here are saved as memory. When enabled, each selected model receives them. Clearing memory leaves past messages intact.</p>'+
+    '<p id="room-local"></p><p>These global notes go to every selected model when enabled. Manage individual agents and learning in Memory Center. Clearing these notes leaves past messages intact.</p>'+
     '<p id="room-profile-note" role="alert"></p><div class="room-setting-head"><button type="button" id="room-forget">Clear notes</button><button id="room-apply" class="primary">Save preferences</button></div></form>';
   document.body.append(personal);
   el('customize').onclick = () => {
@@ -277,12 +277,19 @@
     const accounts=[...new Set((plan?.targets || []).filter(a=>a.provider==='gpt').map(a=>
       state.plan?.accounts[a.account ?? state.plan?.active] || 'Sign-in required'))];
     el('plan-usage').hidden=!live || !state.plan?.sessions?.length;
-    const notes=plan?.targets.some(a=>NexusRouting.memories(state.studio,room,entry?.id,entry?.projectId,a.id).length);
-    el('privacy').textContent=problem || [live?'GPT · '+accounts.join(', ')+' · Includes recent history and instructions':'Local simulation',
+    const notes=plan?.targets.some(a=>{
+      const active=state.memory?.active?.find(p=>p.agentId===a.id);
+      return (!active || active.profileId==='main' && !active.paused) &&
+        NexusRouting.memories(state.studio,room,entry?.id,entry?.projectId,a.id)
+          .some(m=>m.scope!=='private' || plan.targets.length===1 && ['gpt','gemini','manual'].includes(plan.mode));
+    });
+    const localCommand=NX.memoryCommand?.(text.value);
+    el('privacy').textContent=localCommand?'Local memory command · review before saving · no model request':problem || [live?'GPT · '+accounts.join(', ')+' · Includes recent history and instructions':'Local simulation',
       live && plan.targets.some(a=>a.provider==='gemini') && 'Gemini simulated locally',
+      plan && NX.memoryHint(plan.targets,state,room,plan.mode),
       !room?.pause && (notes || state.profile?.enabled && state.profile.memory) && 'Memory on'].filter(Boolean).join(' · ');
     el('send').hidden = !!running;
-    el('send').disabled = !!blocked || !plan?.task;
+    el('send').disabled = !!blocked || (!plan?.task && !localCommand);
     el('stop').hidden = !running;
     el('stop').disabled = !connected || busy || entry?.status === 'Stopping';
     text.disabled = !connected || busy;

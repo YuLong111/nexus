@@ -264,6 +264,8 @@ function controls() {
   byId('replace-brief').disabled = locked;
 }
 
+byId('nx-memory').onclick = () => window.NX.memoryCenter();
+
 function render() {
   const entry = chat();
   const isChat = space === 'chat';
@@ -272,6 +274,9 @@ function render() {
   byId('new-chat').disabled = !connected || pending.has(null);
   window.NX.context = {state,entry,connected,api};
   window.NX.tasks();
+  const memoryLink=byId('nx-memory');
+  memoryLink.disabled=!connected || !state.memory;
+  memoryLink.querySelector('span').textContent=state.memory?.pending || '';
   library.render();
   window.nexusChat.render({ state, entry: isChat ? entry : undefined, connected, api });
   window.nexusCollaborate.render({ state, entry: isChat ? undefined : entry, connected, api });
