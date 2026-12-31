@@ -1,7 +1,9 @@
 # Separate Pawbeat project, kept locally
 /others/
 
-# Local verification feedback, ignored for now
+# Local coordination, prompts and feedback
+/coordination/
+/gemini_prompt/
 /gemini_feedback/
 /codex_feedback/
 
@@ -25,4 +27,3 @@ Thumbs.db
 __pycache__/
 .venv/
 node_modules/
-/coordination/runs/
