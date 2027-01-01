@@ -101,9 +101,14 @@ window.buildLibrary = function (api) {
       hideMenu();
       anchor?.focus();
     }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' &&
+        !document.querySelector('dialog[open]') && !event.composedPath().some(node=>node instanceof HTMLDialogElement)) {
       event.preventDefault();
       api.showRail(true);
+      if (api.space === 'life') {
+        $('lib-life').focus();
+        return;
+      }
       query.focus();
       query.select();
     }
@@ -374,11 +379,12 @@ window.buildLibrary = function (api) {
     const { state, space, selected, connected } = api;
     const term = query.value.trim().toLowerCase();
     const chats = state.chats.filter(c => c.space === space);
-    for (const mode of ['chat', 'workspace']) {
+    for (const mode of ['chat', 'workspace', 'life']) {
       const tab = $('lib-' + mode);
       tab.setAttribute('aria-pressed', String(mode === space));
       tab.classList.toggle('lib-busy', mode !== space && state.chats.some(c => c.space === mode && api.active(c)));
     }
+    if (space === 'life') return;
     for (const location of ['archive', 'trash']) {
       const link = $('lib-' + location + '-link');
       link.setAttribute('aria-pressed', String(view === location));
@@ -424,7 +430,7 @@ window.buildLibrary = function (api) {
 
   $('new-chat').onclick = () => run(() => newChat());
   $('lib-settings-link').onclick = () => { api.showRail(!matchMedia('(max-width: 1119px)').matches); window.nexusChat.settings(); };
-  for (const page of ['chat', 'workspace']) $('lib-' + page).onclick = () => api.switchPage(page);
+  for (const page of ['chat', 'workspace', 'life']) $('lib-' + page).onclick = () => api.switchPage(page);
   for (const location of ['archive', 'trash']) {
     $('lib-' + location + '-link').onclick = () => {
       view = view === location ? 'inbox' : location;

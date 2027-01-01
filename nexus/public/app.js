@@ -62,13 +62,14 @@ function showRail(open) {
   document.body.classList.toggle('rail-open', open && flyout.matches);
   document.body.classList.toggle('rail-hidden', !open && !flyout.matches);
   byId('toggle-rail').setAttribute('aria-expanded', String(open));
+  byId('life-rail').setAttribute('aria-expanded', String(open));
   byId('rail').inert = !open;
-  for (const panel of document.querySelectorAll('main, #monitor, #chat-page')) panel.inert = open && flyout.matches;
+  for (const panel of document.querySelectorAll('main, #monitor, #chat-page, #life-page')) panel.inert = open && flyout.matches;
 }
 
 function showMonitor(open) {
   document.body.classList.toggle('monitor-open', open && mobile.matches);
-  if (mobile.matches) byId(open ? 'close-monitor' : 'open-monitor').focus();
+  if (mobile.matches && space === 'workspace') byId(open ? 'close-monitor' : 'open-monitor').focus();
 }
 
 function providerLabel(container, provider) {
@@ -113,12 +114,15 @@ function recentId(page) {
 }
 
 function switchPage(page) {
+  if (!['chat','workspace','life'].includes(page)) return;
+  if (space !== page && selected) previous.set(space,selected);
   space = page;
   library.clearSearch();
-  select(recentId(page));
+  select(page==='life' ? null : recentId(page));
 }
 
 async function create(projectId = null) {
+  if (space === 'life') throw Error('Choose Chat or Workspace to create a conversation.');
   const source = space, before = selected;
   const options = { space, projectId };
   if (space === 'workspace') options.agent = chat()?.agent ?? 'codex';
@@ -249,7 +253,7 @@ function controls() {
   const manual = entry?.agent === 'gemini';
   const busy = pending.has(selected);
   const locked = !connected || busy || active.has(entry?.status) || (entry && entry.location !== 'inbox');
-  byId('new-chat').disabled = !connected || pending.has(null);
+  byId('new-chat').disabled = space === 'life' || !connected || pending.has(null);
   for (const agent of ['codex', 'gemini']) {
     byId(agent).disabled = locked;
     byId(agent).setAttribute('aria-pressed', String((entry?.agent || 'codex') === agent));
@@ -269,15 +273,21 @@ byId('nx-memory').onclick = () => window.NX.memoryCenter();
 function render() {
   const entry = chat();
   const isChat = space === 'chat';
+  const isLife = space === 'life';
   document.body.classList.toggle('chat-mode', isChat);
+  document.body.classList.toggle('life-mode', isLife);
+  byId('life-page').hidden = byId('life-sidebar').hidden = !isLife;
+  byId('rail').setAttribute('aria-label',isLife?'Pages and Life navigation':'Conversations');
   byId('chat-page').hidden = !isChat;
-  byId('new-chat').disabled = !connected || pending.has(null);
+  byId('new-chat').disabled = isLife || !connected || pending.has(null);
   window.NX.context = {state,entry,connected,api};
   window.NX.tasks();
   const memoryLink=byId('nx-memory');
   memoryLink.disabled=!connected || !state.memory;
   memoryLink.querySelector('span').textContent=state.memory?.pending || '';
   library.render();
+  life.update(isLife);
+  if (isLife) return;
   window.nexusChat.render({ state, entry: isChat ? entry : undefined, connected, api });
   window.nexusCollaborate.render({ state, entry: isChat ? undefined : entry, connected, api });
   if (isChat) return;
@@ -401,6 +411,8 @@ const api = {
   manage: (id,event) => library.manage(id,event),
 };
 const library = window.buildLibrary(api);
+const life = window.createLifePane(api);
+byId('life-rail').onclick = () => showRail(byId('rail').inert);
 byId('workspace-more').onclick = event => library.manage(selected, event);
 byId('workspace-restore').querySelector('button').onclick = () => library.restore(selected);
 for (const agent of ['codex', 'gemini']) {
@@ -485,6 +497,7 @@ byId('close-rail').onclick = byId('scrim').onclick = () => showRail(false);
 byId('activity').onclick = byId('open-monitor').onclick = () => showMonitor(true);
 byId('close-monitor').onclick = () => showMonitor(false);
 document.onkeydown = event => {
+  if (space==='life' && !document.body.classList.contains('rail-open')) return;
   if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
   if (flyout.matches) showRail(false);
   showMonitor(false);
@@ -505,6 +518,7 @@ stream.onmessage = event => {
   }
   const first = !receivedAt;
   state = next;
+  if (first && location.hash==='#life') space='life';
   if (first || (selected && !state.chats.some(entry => entry.id === selected))) {
     selected = recentId(space);
     library.reveal(chat());

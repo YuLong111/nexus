@@ -1,6 +1,15 @@
-# Nexus M5.3 · Windows prototype
+# Nexus M5.4 · Windows prototype
 
-New in M5.3 · [Memory Center tour](#memory-center). Use the demo launcher to try it without an account.
+Nexus now has three pages. Use **Chat** for conversations, **Workspace** for tasks and **Life** for a private local persona. Try [Life](#life) and the [Memory Center](#memory-center) without an account.
+
+## Life
+
+1. If an older Nexus server is running, stop it in its terminal with **Ctrl+C** and relaunch. **Try Nexus Demo.cmd** opens the saved demonstration. **Start Nexus.cmd** also lets you choose a separate **Personal** data set. Both launchers include Life in the same window and server.
+2. Click **Life** in the sidebar. On a small screen, open the sidebar first. Choose **Demo** to continue your existing demo. Click **Show code in Nexus terminal**. Copy only the code printed in the window that launched Nexus, paste it into **Pairing code** and click **Unlock Life**. A new code replaces the previous one and lasts two minutes.
+3. On **Today**, choose **Run one step**. Check **Diary**, ask about the activity in **Dialogue** or use **Reviews** to create a private draft. Visit **Library**, **Memory** and **Settings** to manage sources, notes, identity and backups. See the [Life tour and recovery guide](life/README.md#two-minute-tour).
+4. Switching to Chat or Workspace stops timed exploration and cancels pending previews. You can return to the same view during the 30-minute pairing. **Lock** ends pairing and releases the data set. Only one window can be paired at a time per Nexus server. Use **Lock** before closing the browser and **Ctrl+C** to stop Nexus.
+
+Life runs offline with scripted responses. It has no live Bilibili connection. It keeps its records separate from conversation history, agent memories, model connections and the Chat event stream. The application and its data now live under `nexus/life/`. The ignored `var/demo/` and `var/personal/` directories hold readable local data, including any backups. Keep the entire data set together. The integrated page needs no separate Life process or port. Only one process can open a given data set at a time.
 
 ## Chat with your ChatGPT plan
 
@@ -21,6 +30,7 @@ Normal mode keeps an opaque installation ID, registration IDs and account finger
 2. In **Chat**, choose **Debate a trade-off** and send. Watch GPT and Gemini give two scripted replies each. Try a follow-up beginning with `@GPT` or use **Stop** mid-round.
 3. Open **…** beside the conversation to rename, pin, move, archive or **Move to Trash**. Open **Trash** and **Restore** to bring it back. Select **+** beside **Projects** to make a project, then use its **…** menu for a folder or a new chat.
 4. Switch to **Workspace** to try **Collaborate**, the Live Agent Monitor and the two Windows controls. The demo simulates all Codex and Windows actions.
+5. Open **Life** and follow the [local pairing steps](#life) above.
 
 **Ctrl+C** in the launching terminal stops Nexus. Closing a browser tab alone leaves the server running.
 
@@ -97,14 +107,14 @@ Local tool outputs and pasted replies stay out of ordinary Codex sends unless yo
 
 ## Organize and store conversations
 
-- The two pages have separate history lists and share the project tree. Search checks the current list. Drag a conversation onto a project, a folder or **Recent**, or use **Move to…**. Removing a folder moves its contents up one level. Shared instructions apply to new requests in that project and its descendants on both pages.
+- Chat and Workspace have separate history lists and share the project tree. Search checks the current list. Drag a conversation onto a project, a folder or **Recent**, or use **Move to…**. Removing a folder moves its contents up one level. Shared instructions apply to new requests in that project and its descendants on both pages.
 - Use **Branch** on a turn to preserve the original conversation. Use **…** for Markdown or JSON export. Archived and trashed conversations are recoverable and read-only until restored. Trash does not erase the stored content.
 - Nexus stores readable JSON under `nexus/data/`. Normal mode uses `state.json`, and demo mode uses `simulated.json`. Versions 1–3 load automatically. Memory Center changes upgrade storage to version 4. Use M5.3 or later for those files. Before trying a downgrade, preserve an independent copy of your original history with the server stopped. Never overwrite newer data with an older client. Run only one server per mode. If saving stops after an external edit, export new work before restarting. After restart, pending approvals expire and unconfirmed outcomes show **Status unknown**.
 - Use a trusted PC. The server binds to IPv4 loopback and checks browser origins. Other software on the PC can access this local API, read chat history, use configured connections and submit actions. Keep private details and secrets out of messages, instructions, notes and exports. Pattern masking can miss sensitive text or hide innocent content.
 
 ## PowerShell and checks
 
-Run from the repository root. Choose one launcher command. Port `0` asks Windows for an available port. `-Temporary` skips loading and saving Nexus history.
+Run from the repository root. Choose one launcher command. Port `0` asks Windows for an available port. `-Temporary` keeps both Nexus history and Life in memory for this run. Existing data sets are left untouched. Life pairing needs an interactive console.
 
 ```powershell
 powershell -File nexus/start.ps1 -Open
@@ -118,6 +128,7 @@ Run the offline checks with
 ```powershell
 $node = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
 & $node nexus/test/run_tests.mjs
+& $node nexus/life/test/run.mjs --offline
 ```
 
 The optional flags `--live` and `--cycle` send real read-only prompts via Codex and may consume account usage. The first checks streamed replies, thread isolation, interruption and resume. The second checks the manual plan and review fallback with live draft and revision replies. Both require Codex signed in with ChatGPT. To verify independence from Codex Desktop, close Desktop first and run the live check in a separate PowerShell window.

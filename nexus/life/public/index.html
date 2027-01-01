@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Life</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" type="module"></script>
+</head>
+<body data-life-standalone>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#224a43"/><path fill="#ffda96" d="M17 6Q18 17 28 18Q18 19 17 30Q16 19 6 18Q16 17 17 6M26 5Q26 9 30 9Q26 9 26 14Q26 9 22 9Q26 9 26 5"/></svg>Nexus <em>Life</em></div>
+  <nav id="nav" aria-label="Life" hidden></nav>
+  <div class="right"><span class="badge"><i></i> Offline</span><button id="lock" hidden>Lock</button></div>
+</header>
+<main>
+<section id="gate">
+  <div class="scene"><div class="caption"><small>Nexus Life &nbsp; / &nbsp; Local edition</small><h1>A space of<br>your own.</h1><span>Private by default. On this computer.</span></div></div>
+  <form id="pair" autocomplete="off">
+    <small class="kicker">Local pairing</small>
+    <h2>Welcome home</h2>
+    <p id="instructions">Copy the one-time code from your Life terminal to unlock this tab.</p>
+    <div id="choices" hidden>
+      <div id="chooseData">
+        <label for="dataset">Life data</label>
+        <select id="dataset">
+          <option value="demo">Demo</option>
+          <option value="personal">Personal</option>
+        </select>
+      </div>
+      <button id="requestCode" type="button">Show code in Nexus terminal</button>
+      <p id="pairStatus" role="status" class="hint"></p>
+    </div>
+    <label for="code">Pairing code</label>
+    <input id="code" placeholder="Paste your code" spellcheck="false" type="password" autocomplete="off" required maxlength="64">
+    <button class="primary" type="submit">Unlock Life <span aria-hidden="true">→</span></button>
+    <p class="hint" id="codeHint">Codes last two minutes. Press Enter in the terminal to issue a new one.</p>
+    <p id="pairError" role="alert"></p>
+  </form>
+</section>
+<section id="home" hidden>
+  <div id="ribbon"></div>
+  <div id="screen"></div>
+</section>
+<div id="notice" role="status"></div>
+</main>
+<footer><span>Nexus Life &nbsp;·&nbsp; Local edition</span><span>No external connections</span></footer>
+</body>
+</html>

@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { startServer } from '../server.mjs';
 import { redact } from '../redact.mjs';
+import {verifyLife} from './life_tests.mjs';
+import {verifyLifeDisk} from './life_disk_tests.mjs';
 import {verifyRecap} from './recap_tests.mjs';
 import {verifyMemory} from './memory_tests.mjs';
 import { verifyPrototype } from './prototype_tests.mjs';
@@ -358,6 +360,9 @@ try {
     await verifyMemory(pass);
     step = 'recap and persistence';
     await verifyRecap(pass);
+    step = 'integrated Life';
+    await verifyLife(pass);
+    await verifyLifeDisk(pass);
   }
   if (streamError) throw streamError;
 } catch (error) {

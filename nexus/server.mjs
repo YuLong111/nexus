@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { parseArgs } from 'node:util';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { createLifeMount } from './life/src/server.mjs';
 import { createLibrary } from './library.mjs';
 import {updateStudio,groupSettings,fields} from './studio.mjs';
 import {createMonitor} from './monitor.mjs';
@@ -18,7 +19,8 @@ import { createToolTurn, fakeRunners } from './tools.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
-  ...['routing','ui','memory','recap','studio','documents','files','messages','tasks'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']]),
+  ...['routing','ui','memory','recap','life','studio','documents','files','messages','tasks'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']]),
+  ['/life.css',['life.css','text/css']],
   ['/memory.css',['memory.css','text/css']],
   ['/next.css',['next.css','text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
@@ -100,7 +102,8 @@ function validAction(path, data) {
 
 // Only the CLI chooses a persistent file. Embedded tests opt in with a temp path.
 export async function startServer({ fake = false, port = 0, trace, stateFile = null,
-  runners = fake ? fakeRunners : undefined, providers, fetchImpl = fetch, env = process.env } = {}) {
+  runners = fake ? fakeRunners : undefined, providers, fetchImpl = fetch, env = process.env,
+  lifeCode, lifeScratchId } = {}) {
   const store = openStore(stateFile, fake);
   const chats = new Map();
   const clients = new Set();
@@ -366,6 +369,12 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
     return {};
   }
 
+  // Life owns its pairing, budget, data set and writer lock. Its private
+  // records never participate in the Chat/Workspace snapshot or SSE stream.
+  const life = createLifeMount({
+    origin:()=>url, demoOnly:fake, temporary:!stateFile && !lifeScratchId,
+    scratchId:lifeScratchId, onCode:lifeCode,
+  });
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -396,6 +405,7 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
         ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) {
       return json(res, 403, { error: 'Local requests only.' });
     }
+    if (req.url.startsWith('/life/')) return life.handle(req,res);
     if (req.method === 'GET') {
       if (req.url === '/api/state') return json(res, 200, snapshot());
       if (req.url === '/api/events') {
@@ -467,12 +477,14 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
   expiryTimer.unref();
   return {
     url,
+    closeLife:life.close,
     async close() {
       if (closing) return;
       for (const chat of chats.values()) {
         if (chat.configure && chat.current?.active) chat.stop(chat.current.turnId);
       }
       closing = true;
+      try { life.close(); } catch { console.error('Life could not release its instance. See the recovery guide.'); }
       clearInterval(expiryTimer);
       clearTimeout(frameTimer);
       plan?.close();
@@ -488,12 +500,18 @@ export async function startServer({ fake = false, port = 0, trace, stateFile = n
 if (import.meta.main) {
   const { values } = parseArgs({ options: {
     fake: { type: 'boolean' }, port: { type: 'string', default: '4317' },
-    temporary: { type: 'boolean' },
+    temporary: { type: 'boolean' }, 'life-console': { type: 'boolean' },
   } });
   try {
     const stateFile = values.temporary ? null :
       join(import.meta.dirname, 'data', values.fake ? 'simulated.json' : 'state.json');
-    const server = await startServer({ fake: values.fake, port: Number(values.port), stateFile });
+    // PowerShell forwards only the URL and the requested pairing notice
+    // to the interactive console. Never send a pairing code through SSE.
+    const lifeCode = process.stdout.isTTY || values['life-console']
+      ? ({dataset,code}) => console.log('Life '+dataset+' pairing code (2 min)  '+code)
+      : undefined;
+    const server = await startServer({ fake: values.fake, port: Number(values.port), stateFile, lifeCode });
+    process.once('exit',()=>{try {server.closeLife();} catch { /* keep an uncertain lock intact */ }});
     console.log(server.url);
     process.once('SIGINT', server.close);
     process.once('SIGTERM', server.close);

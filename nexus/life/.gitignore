@@ -1,0 +1,7 @@
+var/
+scratch/
+/docs/Nexus-Life-Codex-Spec.md
+*.log
+.env*
+*.key
+*.pem

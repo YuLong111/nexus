@@ -1,0 +1,56 @@
+/* Shared page switcher, sized for all three destinations at the narrowest rail. */
+.lib-tabs { display: grid; grid-template-columns: 1fr 1.5fr 1fr; }
+.lib-tabs button { flex-direction: column; gap: 3px; min-width: 0; padding: 7px 1px 6px; font-size: 12px; }
+.life-mode .workspace { grid-template-columns: var(--rail) minmax(0, 1fr); }
+.life-mode.rail-hidden .workspace { grid-template-columns: minmax(0, 1fr); }
+.life-mode :is(main,#monitor,#new-chat,.lib-search,#chats,.rail-footer) { display: none !important; }
+#life-page:not([hidden]) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#life-page .topbar { background: #fffefa; border-color: #dce2d9; color: #243b36; }
+#life-title { font-weight: 500; color: #65766f; }
+#life-title:not(:empty)::before { content: '/'; margin: 0 10px; color: #98a9a0; }
+#life-badge {
+  margin-left: auto; color: #275747; background: #e8eee6; font-size: 12px; font-weight: 600;
+  border-radius: 30px; padding: 5px 12px; display: flex; align-items: center; gap: 7px;
+}
+#life-badge::before { content: ''; width: 7px; height: 7px; background: #538866; border-radius: 50%; }
+#life-lock:not([hidden]) { border-color: #d3ded3; color: #224a43; padding: 6px 14px; }
+#life-lock:hover { background: #eef3ed; }
+#life-viewport {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f6f6f0;
+  overflow: auto; overscroll-behavior: contain;
+}
+#life-host:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 auto; }
+#life-loading { margin: auto; padding: 24px; color: #455c54; }
+#life-loading button { margin-left: 8px; }
+.life-mode #rail { background: #f2f5f1; border-color: #dce2d9; }
+.life-mode .lib-tabs { background: #e5ebe4; border-color: #dae3da; }
+.life-mode .lib-tabs button[aria-pressed=true] { color: #224a43; }
+#rail > #life-sidebar:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 auto; padding: 28px 0 16px; }
+.life-overline {
+  padding: 0 10px 12px; text-transform: uppercase; font-size: 11px;
+  letter-spacing: 1.5px; font-weight: 700; color: #586d62;
+}
+#life-intro,.life-local { font-size: 13px; line-height: 1.6; color: #51665e; padding: 0 10px 26px; }
+#life-nav { padding-bottom: 24px; }
+#life-nav button {
+  justify-content: flex-start; border: none; width: 100%; background: transparent;
+  gap: 12px; padding: 10px 12px; margin-bottom: 3px; color: #39564c;
+}
+#life-nav button:hover { background: #e5ebe2; }
+#life-nav button[aria-current] { background: #224a43; color: #fffefa; }
+.life-local { display: flex; gap: 10px; margin-top: auto; padding: 16px 8px 0; border-top: 1px solid #d6e0d6; }
+.life-local svg { margin-top: 2px; }
+.life-local p { margin-top: 3px; font-size: 12px; }
+@media (max-width:1119px) {
+  .life-mode .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width:480px) {
+  #life-page .topbar { padding: 0 10px; gap: 6px; }
+  #life-title:not(:empty)::before { margin: 0 6px; }
+  #life-lock:not([hidden]),#life-badge { padding: 5px 9px; }
+  #life-badge::before { display: none; }
+}
+@media (max-width:360px) {
+  #life-page .topbar:has(#life-title:not(:empty)) #life-badge { display: none; }
+  #life-lock:not([hidden]) { margin-left: auto; }
+}
